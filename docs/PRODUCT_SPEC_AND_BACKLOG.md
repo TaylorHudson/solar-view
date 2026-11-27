@@ -86,10 +86,10 @@ O passo a passo completo, o código do Apps Script e a lista do que você precis
 
 ## 7. Interface e gráficos (proposta)
 
-- Rotas: `/historico` (inicial), `/unidades`, `/registros` e `/ajustes`. Unidades, Registros e Histórico implementados com cards empilhados quando aplicável; `/ajustes` mostra apenas a chave de acesso e volta ao início após salvar.
+- Rotas: `/historico` (inicial), `/unidades`, `/unidades/nova`, `/unidades/:id/editar`, `/registros`, `/registros/novo`, `/registros/:id/editar` e `/ajustes`. Unidades, Registros e Histórico implementados com cards empilhados quando aplicável; criação/edição usam telas dedicadas, e `/ajustes` mostra apenas a chave de acesso e volta ao início após salvar.
 - `/historico`: três gráficos de linha com evolução dos últimos 12 meses (consumido, injetado e saldo) para a UC selecionada e gráfico de barras comparando consumido/injetado entre UCs no mês escolhido. Filtro de UC e mês consistentes entre telas, com mês por nome + ano em `/registros` e no histórico.
 - Sem dados: mostrar estado vazio com ação para cadastrar UC/registro. Sem conexão: dados em cache com aviso de somente leitura e ações de escrita desabilitadas.
-- Formatação pt-BR, kWh com duas casas, datas por mês/ano; no formulário o valor aparece formatado enquanto o usuário digita. Em `/registros`, filtros ficam em bloco “Buscar registros” separado do formulário, e os cards empilham rótulo/valor no mobile para evitar sobreposição. Avisos de sucesso foram removidos; erros e duplicidade permanecem. Campos de texto usam placeholders curtos com exemplos.
+- Formatação pt-BR, kWh com duas casas, datas por mês/ano; no formulário o valor aparece formatado enquanto o usuário digita. Em `/registros`, filtros ficam em bloco “Buscar registros” e os cards empilham rótulo/valor no mobile para evitar sobreposição. Avisos de sucesso foram removidos; erros e duplicidade permanecem. Campos de texto usam placeholders curtos com exemplos. Nas telas dedicadas de formulário, salvar ou cancelar retorna à listagem correspondente.
 - Decisões visuais aprovadas após consultar as skills locais de design-system/ui-styling/ui-ux-pro-max/frontend-design: interface clara com verde de energia, tokens em três camadas, Tailwind 4 com `@theme`, mobile-first, contraste e foco visíveis, toque ≥ 44 px, sem scroll horizontal, sem enchimento decorativo.
 - Navegação inferior fixa com 4 itens: Histórico, Registros, Unidades e Ajustes. Listas futuras em cards empilhados.
 
@@ -137,7 +137,7 @@ O passo a passo completo, o código do Apps Script e a lista do que você precis
 ### Base visual, navegação e segredo concluídos (2026-11-27)
 
 - `src/index.css`: Tailwind 4 com tokens primitivos (`--palette-*`), semânticos (`@theme`) e de componente; interface clara com verde de energia, foco visível e `prefers-reduced-motion`.
-- `src/app/AppLayout.tsx`: navegação inferior fixa com 4 itens e cabeçalho simples; `src/App.tsx` declara `/historico`, `/registros`, `/unidades` e `/ajustes`, com `/` redirecionando para `/historico`.
+- `src/app/AppLayout.tsx`: navegação inferior fixa com 4 itens e cabeçalho simples; `src/App.tsx` declara `/historico`, `/registros`, `/unidades`, `/ajustes` e as rotas dedicadas de formulário, com `/` redirecionando para `/historico`.
 - `src/pages/SettingsPage.tsx`: segredo digitado com RHF+Zod, salvo em `localStorage` (`solar-view:api-secret`); remoção exige segunda confirmação; mensagens de status/erro acessíveis.
 - `src/pages/PlaceholderPage.tsx`: reserva visual para Histórico e Registros, sem criar dados ou requisitos extras; Unidades passou a ter tela real na etapa seguinte.
 - Template `src/App.css` e assets padrão removidos; `index.html` e manifesto PWA alinhados ao tema `#237a4b` e fundo `#f6f8f6`.
@@ -197,6 +197,14 @@ O passo a passo completo, o código do Apps Script e a lista do que você precis
 - Título, rótulo, botões, erro e status foram simplificados; o campo usa placeholder `Digite sua chave`; remoção continua com confirmação.
 - Verificação executada: `npm run lint`, `npm test` (12 arquivos, 63 testes) e `npm run build` com sucesso; mesmos avisos conhecidos.
 
+### Telas dedicadas de criação/edição concluídas (2026-11-27)
+
+- Decisões confirmadas: criar e editar em rotas próprias, sem formulários dentro das listagens; salvar ou cancelar retorna à listagem correspondente.
+- `src/pages/UnitFormPage.tsx` e `src/pages/ReadingFormPage.tsx` gerenciam `create`/`edit`, redirecionam para `/ajustes` sem segredo e para a listagem quando o item de edição não existe; a tela de registro também avisa quando não há UC cadastrada.
+- `UnitCreateForm`, `UnitEditForm` e `ReadingForm` passaram a ser formulários reutilizáveis, sem card/título próprios; `ReadingForm` não recebe mais `className`.
+- `src/pages/UnitsPage.tsx` e `src/pages/ReadingsPage.tsx` agora apenas navegam às rotas dedicadas; botões “Nova unidade”, “Novo registro” e “Editar” abrem as telas separadas.
+- Testes de navegação nas listagens e testes completos das telas de formulário foram adicionados. Verificação executada: `npm run lint`, `npm test` (14 arquivos, 72 testes) e `npm run build` com sucesso; mesmos avisos conhecidos.
+
 ## 9. Riscos e pendências
 
 - **Aprovação obrigatória antes de novas implementações** (regra do `AGENTS.md`).
@@ -206,7 +214,7 @@ O passo a passo completo, o código do Apps Script e a lista do que você precis
 - O Apps Script não responde `OPTIONS`; o cliente usa `text/plain` para evitar preflight. A implantação pública como **Anyone** com **Execute as: Me** foi a correção orientada para o CORS.
 - O valor do segredo vive em `localStorage` e na propriedade `SOLAR_VIEW_API_SECRET` do script; nunca foi colado nesta documentação.
 - Histórico com gráficos foi implementado; cache offline somente leitura ainda não foi implementado.
-- A tela `/registros` faz duas chamadas `bootstrap` no carregamento (uma via `useUnits` e outra via `useReadings`); se necessário, unificar em uma única query antes de publicar.
+- As telas `/registros` e `/registros/:id/editar` fazem duas chamadas `bootstrap` no carregamento (uma via `useUnits` e outra via `useReadings`); se necessário, unificar em uma única query antes de publicar.
 - Identidade visual clara com verde de energia aplicada; o ícone de sol provisório continua instalável e pode ser refinado depois.
 - `README.md` ainda é o texto padrão do Vite.
 - `energyInputToCents` assume que a entrada já foi validada pelo schema; chamadas fora do formulário devem validar antes de converter.

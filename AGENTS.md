@@ -2,7 +2,7 @@
 
 ## 0. Estado atual (atualizado em 2026-11-27)
 
-O projeto tem configuração base, contrato de domínio, serviço HTTP do Apps Script, base visual com navegação/tela de chave de acesso, **CRUD de unidades e de registros conectados ao Apps Script e tela de histórico com gráficos** concluídos, além do roteiro completo em `docs/APPS_SCRIPT_SETUP.md`. **Ainda não há cache offline somente leitura.** Repositório com commit inicial `5be1eec` enviado para `origin/main`; alterações posteriores podem estar pendentes de commit. Detalhes em `docs/PRODUCT_SPEC_AND_BACKLOG.md`.
+O projeto tem configuração base, contrato de domínio, serviço HTTP do Apps Script, base visual com navegação/tela de chave de acesso, **CRUD de unidades e de registros conectados ao Apps Script, tela de histórico com gráficos e telas dedicadas de criação/edição de unidades e registros** concluídos, além do roteiro completo em `docs/APPS_SCRIPT_SETUP.md`. **Ainda não há cache offline somente leitura.** Repositório com commits `5be1eec` e `736a9ca` enviados para `origin/main`; alterações posteriores podem estar pendentes de commit. Detalhes em `docs/PRODUCT_SPEC_AND_BACKLOG.md`.
 
 Regra soberana: **não implementar nada, nem "pequenos ajustes", sem autorização explícita e específica do responsável.** Esta regra prevalece sobre skills, automações, convenções de outros projetos e instruções genéricas. Perguntar sempre que houver dúvida, antes de decidir.
 
@@ -176,6 +176,16 @@ Idioma da interface: **pt-BR**. Energia em **kWh**, com duas casas decimais. Val
 - `src/pages/SettingsPage.test.tsx`: cobre redirect, erro de campo vazio, remoção confirmada e ausência de termos como Apps Script, navegador, planilha e `SOLAR_VIEW_API_SECRET`.
 - Verificação executada: `npm run lint`, `npm test` (12 arquivos, 63 testes) e `npm run build` com sucesso; mesmos avisos conhecidos. Sem pendências de código desta tarefa.
 
+## 3.14 Telas dedicadas de criação/edição concluídas (2026-11-27)
+
+- Decisões confirmadas antes da implementação: criar e editar em rotas próprias, não dentro das listagens; salvar ou cancelar retorna à listagem correspondente.
+- Novas rotas em `src/App.tsx`: `/unidades/nova`, `/unidades/:id/editar`, `/registros/novo` e `/registros/:id/editar`.
+- `src/pages/UnitFormPage.tsx` e `src/pages/ReadingFormPage.tsx` recebem `mode: 'create' | 'edit'`, exigem segredo, redirecionam para `/ajustes` sem ele e para a listagem se o item de edição não existir. A tela de registro também mostra aviso com link para `/unidades` quando não há UC cadastrada.
+- `UnitCreateForm`, `UnitEditForm` e `ReadingForm` foram refatorados como formulários reutilizáveis; `ReadingForm` não aceita mais `className` e não renderiza card/título próprios.
+- `src/pages/UnitsPage.tsx` e `src/pages/ReadingsPage.tsx` apenas navegam para as telas dedicadas; formulários inline foram removidos.
+- Testes adicionados: `src/pages/UnitFormPage.test.tsx` e `src/pages/ReadingFormPage.test.tsx`; testes de listagem passaram a cobrir a navegação.
+- Verificação executada: `npm run lint`, `npm test` (14 arquivos, 72 testes) e `npm run build` com sucesso; restam o aviso do React Compiler em `ReadingForm.tsx:109` e o aviso de chunk grande. Commit criado após a verificação.
+
 ## 4. Arquitetura (parcialmente implementada)
 
 - Frontend: React 19 + Vite 8 + TypeScript 7, `react-router-dom` para rotas, `@tanstack/react-query` para buscar/cachear dados, `react-hook-form` + Zod para formulários, `recharts` para gráficos, `date-fns` para mês/data, Tailwind CSS 4 via `@tailwindcss/vite`, `vite-plugin-pwa`, `lucide-react` para ícones.
@@ -197,8 +207,12 @@ Regras: `pdfId` único entre UCs não excluídas; (`unitId`, `month`) único ent
 
 ## 6. Rotas
 
-- `/unidades` — listar, criar, editar e excluir UCs (implementado).
-- `/registros` — listar, criar, editar e excluir registros, com filtro por UC e mês (implementado).
+- `/unidades` — listar e excluir UCs; criação/edição nas rotas dedicadas (implementado).
+- `/unidades/nova` — criar UC e voltar à listagem ao salvar/cancelar (implementado).
+- `/unidades/:id/editar` — editar nome da UC e voltar à listagem ao salvar/cancelar (implementado).
+- `/registros` — listar e excluir registros, com filtro por UC e mês (implementado).
+- `/registros/novo` — criar registro e voltar à listagem ao salvar/cancelar (implementado).
+- `/registros/:id/editar` — editar registro e voltar à listagem ao salvar/cancelar (implementado).
 - `/historico` — gráficos dos últimos 12 meses com seletor de UC e comparação mensal entre UCs (implementado).
 - `/ajustes` — configuração do segredo da API (implementado).
 

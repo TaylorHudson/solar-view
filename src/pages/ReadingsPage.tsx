@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ConfirmDeleteReadingDialog } from '../features/readings/components/ConfirmDeleteReadingDialog'
 import { MonthSelect } from '../features/readings/components/MonthSelect'
-import { ReadingForm } from '../features/readings/components/ReadingForm'
 import { useDeleteReading, useReadings } from '../features/readings/hooks'
 import { availableYears, formatMonth, sortReadingsByRecent } from '../features/readings/service'
 import type { Reading } from '../features/readings/types'
@@ -14,8 +13,6 @@ import { getApiSecret } from '../lib/api/config'
 export function ReadingsPage() {
   const navigate = useNavigate()
   const hasSecret = getApiSecret() !== ''
-  const [showCreate, setShowCreate] = useState(false)
-  const [editingId, setEditingId] = useState<string | null>(null)
   const [deletingReading, setDeletingReading] = useState<Reading | null>(null)
   const [filterUnitId, setFilterUnitId] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
@@ -68,11 +65,8 @@ export function ReadingsPage() {
         <button
           className="button"
           type="button"
-          onClick={() => {
-            setEditingId(null)
-            setShowCreate(true)
-          }}
-          disabled={units.length === 0 || showCreate || editingId !== null || unitsQuery.isLoading || readingsQuery.isLoading}
+          onClick={() => navigate('/registros/novo')}
+          disabled={units.length === 0 || unitsQuery.isLoading || readingsQuery.isLoading}
         >
           <Plus className="size-4" aria-hidden="true" />
           Novo registro
@@ -162,15 +156,6 @@ export function ReadingsPage() {
             </div>
           </section>
 
-          {showCreate && (
-            <ReadingForm
-              units={units}
-              readings={readings}
-              onCancel={() => setShowCreate(false)}
-              onDone={() => setShowCreate(false)}
-            />
-          )}
-
           {visibleReadings.length === 0 ? (
             <p className="card text-sm text-ink-soft" role="status">
               {readings.length === 0
@@ -209,40 +194,25 @@ export function ReadingsPage() {
                         </dl>
                         {reading.note && <p className="mt-3 text-sm text-ink-soft break-words">{reading.note}</p>}
                       </div>
-                      {editingId !== reading.id && (
-                        <div className="flex shrink-0 gap-2">
-                          <button
-                            className="button button-secondary size-11 p-0"
-                            type="button"
-                            aria-label={`Editar registro de ${formatMonth(reading.month)} da unidade ${unitName}`}
-                            onClick={() => {
-                              setShowCreate(false)
-                              setEditingId(reading.id)
-                            }}
-                          >
-                            <Pencil className="size-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            className="button button-secondary size-11 p-0"
-                            type="button"
-                            aria-label={`Excluir registro de ${formatMonth(reading.month)} da unidade ${unitName}`}
-                            onClick={() => openDelete(reading)}
-                          >
-                            <Trash2 className="size-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      )}
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          className="button button-secondary size-11 p-0"
+                          type="button"
+                          aria-label={`Editar registro de ${formatMonth(reading.month)} da unidade ${unitName}`}
+                          onClick={() => navigate(`/registros/${reading.id}/editar`)}
+                        >
+                          <Pencil className="size-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          className="button button-secondary size-11 p-0"
+                          type="button"
+                          aria-label={`Excluir registro de ${formatMonth(reading.month)} da unidade ${unitName}`}
+                          onClick={() => openDelete(reading)}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                    {editingId === reading.id && (
-                      <ReadingForm
-                        className="mt-4"
-                        units={units}
-                        readings={readings}
-                        initialReading={reading}
-                        onCancel={() => setEditingId(null)}
-                        onDone={() => setEditingId(null)}
-                      />
-                    )}
                   </li>
                 )
               })}

@@ -24,7 +24,7 @@ export function UnitEditForm({ unit, onDone }: UnitEditFormProps) {
 
   return (
     <form
-      className="mt-4 space-y-4 border-t border-line pt-4"
+      className="mt-4 space-y-4"
       noValidate
       onSubmit={handleSubmit((values) => {
         save.mutate(
@@ -33,7 +33,6 @@ export function UnitEditForm({ unit, onDone }: UnitEditFormProps) {
         )
       })}
     >
-      <h3 className="text-sm font-semibold">Editar unidade</h3>
       {save.isError && (
         <p className="text-sm text-danger" role="alert">
           {save.error.message}

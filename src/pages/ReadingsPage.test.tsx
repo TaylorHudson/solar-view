@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -123,6 +123,8 @@ function renderPage() {
       <MemoryRouter initialEntries={['/registros']}>
         <Routes>
           <Route path="/registros" element={<ReadingsPage />} />
+          <Route path="/registros/novo" element={<p>Tela de novo registro</p>} />
+          <Route path="/registros/:id/editar" element={<p>Tela de edição de registro</p>} />
           <Route path="/ajustes" element={<p>Tela de ajustes</p>} />
           <Route path="/unidades" element={<p>Tela de unidades</p>} />
         </Routes>
@@ -167,106 +169,26 @@ describe('tela de registros', () => {
     expect(screen.getByRole('button', { name: /novo registro/i })).toBeDisabled()
   })
 
-  it('cria um registro convertendo os valores digitados para centésimos', async () => {
+  it('abre a tela de novo registro', async () => {
     const user = userEvent.setup()
     renderPage()
     await screen.findByText('Novembro de 2026 · UC Beta')
 
     await user.click(screen.getByRole('button', { name: /novo registro/i }))
-    const form = screen.getByRole('region', { name: 'Novo registro' })
-    expect(within(form).getByPlaceholderText('Ex.: 126830')).toBeInTheDocument()
-    expect(within(form).getByPlaceholderText('Ex.: 5000')).toBeInTheDocument()
-    expect(within(form).getByPlaceholderText('Ex.: -1234')).toBeInTheDocument()
-    expect(within(form).getByPlaceholderText('Ex.: leitura revisada')).toBeInTheDocument()
-    await user.selectOptions(within(form).getByLabelText(/unidade consumidora/i), unitA.id)
-    await user.selectOptions(within(form).getByLabelText(/mês de referência — mês/i), '12')
-    await user.selectOptions(within(form).getByLabelText(/mês de referência — ano/i), '2026')
-    await user.type(within(form).getByLabelText(/energia consumida/i), '12345')
-    await user.type(within(form).getByLabelText(/energia injetada/i), '5')
-    await user.type(within(form).getByLabelText(/saldo acumulado/i), '-1234')
-    await user.type(within(form).getByLabelText(/observação/i), 'Teste')
 
-    expect(within(form).getByLabelText(/energia consumida/i)).toHaveValue('123,45')
-    expect(within(form).getByLabelText(/energia injetada/i)).toHaveValue('0,05')
-    expect(within(form).getByLabelText(/saldo acumulado/i)).toHaveValue('-12,34')
-
-    await user.click(within(form).getByRole('button', { name: /salvar registro/i }))
-
-    await waitFor(() => {
-      expect(callApiMock).toHaveBeenCalledWith({
-        action: 'reading.save',
-        reading: {
-          unitId: unitA.id,
-          month: '2026-12',
-          consumedKwh: 12345,
-          injectedKwh: 5,
-          balanceKwh: -1234,
-          note: 'Teste',
-        },
-      })
-    })
-    expect(await screen.findByText('Dezembro de 2026 · UC Alfa')).toBeInTheDocument()
-    expect(screen.queryByText('Registro salvo.')).not.toBeInTheDocument()
+    expect(await screen.findByText('Tela de novo registro')).toBeInTheDocument()
+    expect(callApiMock).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'reading.save' }))
   })
 
-  it('monta o valor em kWh enquanto o usuário digita', async () => {
-    const user = userEvent.setup()
-    renderPage()
-    await screen.findByText('Novembro de 2026 · UC Beta')
-
-    await user.click(screen.getByRole('button', { name: /novo registro/i }))
-    const form = screen.getByRole('region', { name: 'Novo registro' })
-    const consumed = within(form).getByLabelText(/energia consumida/i)
-    await user.type(consumed, '126830')
-
-    expect(consumed).toHaveValue('1.268,30')
-    expect(within(form).getAllByText('kWh').length).toBeGreaterThan(0)
-  })
-
-  it('avisa e carrega os valores quando UC e mês já existem', async () => {
-    const user = userEvent.setup()
-    renderPage()
-    await screen.findByText('Novembro de 2026 · UC Beta')
-
-    await user.click(screen.getByRole('button', { name: /novo registro/i }))
-    const form = screen.getByRole('region', { name: 'Novo registro' })
-    await user.selectOptions(within(form).getByLabelText(/unidade consumidora/i), unitA.id)
-    await user.selectOptions(within(form).getByLabelText(/mês de referência — mês/i), '10')
-    await user.selectOptions(within(form).getByLabelText(/mês de referência — ano/i), '2026')
-
-    await waitFor(() => {
-      expect(form).toHaveTextContent(/já existe registro para esta uc neste mês/i)
-    })
-    expect(within(form).getByLabelText(/energia consumida/i)).toHaveValue('123,45')
-    expect(within(form).getByRole('button', { name: /atualizar registro/i })).toBeInTheDocument()
-  })
-
-  it('edita um registro existente mantendo o id', async () => {
+  it('abre a tela de edição do registro', async () => {
     const user = userEvent.setup()
     renderPage()
     await screen.findByText('Novembro de 2026 · UC Beta')
 
     await user.click(screen.getByRole('button', { name: /editar registro de novembro de 2026/i }))
-    const form = screen.getByRole('region', { name: 'Editar registro' })
-    const injected = within(form).getByLabelText(/energia injetada/i)
-    await user.clear(injected)
-    await user.type(injected, '250')
-    await user.click(within(form).getByRole('button', { name: /atualizar registro/i }))
 
-    await waitFor(() => {
-      expect(callApiMock).toHaveBeenCalledWith({
-        action: 'reading.save',
-        reading: {
-          id: '3b4e28ba-2fa1-11d2-883f-0016d3cca427',
-          unitId: unitB.id,
-          month: '2026-11',
-          consumedKwh: 100,
-          injectedKwh: 250,
-          balanceKwh: 300,
-          note: '',
-        },
-      })
-    })
+    expect(await screen.findByText('Tela de edição de registro')).toBeInTheDocument()
+    expect(callApiMock).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'reading.save' }))
   })
 
   it('exclui somente após confirmação no diálogo', async () => {

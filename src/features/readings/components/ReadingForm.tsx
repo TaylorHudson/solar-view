@@ -27,7 +27,6 @@ interface ReadingFormProps {
   units: Unit[]
   readings: Reading[]
   initialReading?: Reading
-  className?: string
   onCancel: () => void
   onDone: () => void
 }
@@ -86,10 +85,9 @@ function EnergyField({ control, name, label, inputId, placeholder, allowNegative
   )
 }
 
-export function ReadingForm({ units, readings, initialReading, className = '', onCancel, onDone }: ReadingFormProps) {
+export function ReadingForm({ units, readings, initialReading, onCancel, onDone }: ReadingFormProps) {
   const save = useSaveReading()
   const formId = useId()
-  const titleId = `${formId}-title`
   const [activeId, setActiveId] = useState(initialReading?.id)
   const [duplicateNotice, setDuplicateNotice] = useState('')
   const {
@@ -128,26 +126,22 @@ export function ReadingForm({ units, readings, initialReading, className = '', o
   }, [activeId, duplicateNotice, readings, reset, selectedMonth, selectedUnitId])
 
   return (
-    <section className={`card ${className}`.trim()} aria-labelledby={titleId}>
-      <h3 className="text-base font-semibold" id={titleId}>
-        {initialReading ? 'Editar registro' : 'Novo registro'}
-      </h3>
-      <p className="mt-2 text-sm text-brand-700" role="status">
+    <form
+      className="mt-4 space-y-4"
+      noValidate
+      onSubmit={handleSubmit((values) => {
+        const payload: ReadingSaveInput = { ...values, ...(activeId ? { id: activeId } : {}) }
+        save.mutate(payload, { onSuccess: onDone })
+      })}
+    >
+      <p className="text-sm text-brand-700" role="status">
         {duplicateNotice}
       </p>
       {save.isError && (
-        <p className="mt-2 text-sm text-danger" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {save.error.message}
         </p>
       )}
-      <form
-        className="mt-4 space-y-4"
-        noValidate
-        onSubmit={handleSubmit((values) => {
-          const payload: ReadingSaveInput = { ...values, ...(activeId ? { id: activeId } : {}) }
-          save.mutate(payload, { onSuccess: onDone })
-        })}
-      >
         <div>
           <label className="block text-sm font-medium" htmlFor={`${formId}-unit`}>
             Unidade consumidora
@@ -239,7 +233,6 @@ export function ReadingForm({ units, readings, initialReading, className = '', o
             Cancelar
           </button>
         </div>
-      </form>
-    </section>
+    </form>
   )
 }

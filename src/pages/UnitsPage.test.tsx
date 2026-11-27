@@ -95,6 +95,8 @@ function renderPage() {
       <MemoryRouter initialEntries={['/unidades']}>
         <Routes>
           <Route path="/unidades" element={<UnitsPage />} />
+          <Route path="/unidades/nova" element={<p>Tela de nova unidade</p>} />
+          <Route path="/unidades/:id/editar" element={<p>Tela de edição de unidade</p>} />
           <Route path="/ajustes" element={<p>Tela de ajustes</p>} />
         </Routes>
       </MemoryRouter>
@@ -123,43 +125,26 @@ describe('tela de unidades', () => {
     ])
   })
 
-  it('cria uma unidade pelo formulário', async () => {
+  it('abre a tela de nova unidade', async () => {
     const user = userEvent.setup()
     renderPage()
     await screen.findByText('UC Nova')
 
     await user.click(screen.getByRole('button', { name: /nova unidade/i }))
-    expect(screen.getByPlaceholderText('Ex.: UC João')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Ex.: 5892663014')).toBeInTheDocument()
-    await user.type(screen.getByLabelText(/nome da unidade/i), 'UC Criada')
-    await user.type(screen.getByLabelText(/id do pdf/i), 'PDF-4')
-    await user.click(screen.getByRole('button', { name: /salvar unidade/i }))
 
-    expect(await screen.findByText('UC Criada')).toBeInTheDocument()
-    expect(callApiMock).toHaveBeenCalledWith({
-      action: 'unit.save',
-      unit: { name: 'UC Criada', pdfId: 'PDF-4' },
-    })
-    expect(screen.queryByText(/unidade .* salva/i)).not.toBeInTheDocument()
+    expect(await screen.findByText('Tela de nova unidade')).toBeInTheDocument()
+    expect(callApiMock).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'unit.save' }))
   })
 
-  it('edita o nome mantendo o ID do PDF', async () => {
+  it('abre a tela de edição da unidade', async () => {
     const user = userEvent.setup()
     renderPage()
     await screen.findByText('UC Nova')
 
     await user.click(screen.getByRole('button', { name: /editar uc antiga/i }))
-    const nameInput = screen.getByLabelText(/nome da unidade/i)
-    expect(nameInput).toHaveAttribute('placeholder', 'Ex.: UC João')
-    await user.clear(nameInput)
-    await user.type(nameInput, 'UC Renomeada')
-    await user.click(screen.getByRole('button', { name: /salvar alterações/i }))
 
-    expect(await screen.findByText('UC Renomeada')).toBeInTheDocument()
-    expect(callApiMock).toHaveBeenCalledWith({
-      action: 'unit.save',
-      unit: { id: 'unit-old', name: 'UC Renomeada', pdfId: 'PDF-1' },
-    })
+    expect(await screen.findByText('Tela de edição de unidade')).toBeInTheDocument()
+    expect(callApiMock).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'unit.save' }))
   })
 
   it('exclui somente após confirmação no diálogo', async () => {
