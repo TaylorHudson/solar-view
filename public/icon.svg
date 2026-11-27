@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Solar View">
+  <rect width="512" height="512" rx="96" fill="#0f172a" />
+  <g stroke="#f59e0b" stroke-width="20" stroke-linecap="round">
+    <line x1="256" y1="70" x2="256" y2="120" />
+    <line x1="256" y1="392" x2="256" y2="442" />
+    <line x1="70" y1="256" x2="120" y2="256" />
+    <line x1="392" y1="256" x2="442" y2="256" />
+    <line x1="123" y1="123" x2="158" y2="158" />
+    <line x1="354" y1="354" x2="389" y2="389" />
+    <line x1="123" y1="389" x2="158" y2="354" />
+    <line x1="354" y1="158" x2="389" y2="123" />
+  </g>
+  <circle cx="256" cy="256" r="100" fill="#f59e0b" />
+  <circle cx="256" cy="256" r="72" fill="#fbbf24" />
+</svg>

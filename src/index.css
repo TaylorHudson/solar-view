@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+:root {
+  --palette-ink-900: #10231c;
+  --palette-ink-700: #2f443a;
+  --palette-green-50: #eff8f2;
+  --palette-green-100: #dcefe3;
+  --palette-green-500: #2f8f5b;
+  --palette-green-600: #237a4b;
+  --palette-green-700: #1b613c;
+  --palette-page: #f6f8f6;
+  --palette-surface: #ffffff;
+  --palette-line: #d5e0d8;
+  --palette-danger-600: #b42318;
+  --palette-danger-700: #912018;
+  --palette-danger-50: #fef3f2;
+  --palette-scrim: rgb(16 35 28 / 0.45);
+
+  --button-bg: var(--color-brand-600);
+  --button-fg: var(--color-on-brand);
+  --button-bg-hover: var(--color-brand-700);
+  --button-border: transparent;
+  --button-danger-bg: var(--color-danger);
+  --button-danger-bg-hover: var(--palette-danger-700);
+  --input-border: var(--color-line);
+  --card-border: var(--color-line);
+}
+
+@theme {
+  --color-ink: var(--palette-ink-900);
+  --color-ink-soft: var(--palette-ink-700);
+  --color-page: var(--palette-page);
+  --color-surface: var(--palette-surface);
+  --color-line: var(--palette-line);
+  --color-brand-50: var(--palette-green-50);
+  --color-brand-100: var(--palette-green-100);
+  --color-brand: var(--palette-green-500);
+  --color-brand-600: var(--palette-green-600);
+  --color-brand-700: var(--palette-green-700);
+  --color-on-brand: var(--palette-surface);
+  --color-danger: var(--palette-danger-600);
+  --color-danger-700: var(--palette-danger-700);
+  --color-danger-soft: var(--palette-danger-50);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-card: 0 1px 2px rgb(16 35 28 / 0.06), 0 10px 24px rgb(16 35 28 / 0.04);
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors;
+    background-color: var(--button-bg);
+    color: var(--button-fg);
+    border: 1px solid var(--button-border);
+  }
+
+  .button:hover:not(:disabled) {
+    background-color: var(--button-bg-hover);
+  }
+
+  .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .button-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-brand-700);
+    border-color: var(--color-line);
+  }
+
+  .button-secondary:hover:not(:disabled) {
+    background-color: var(--color-brand-50);
+  }
+
+  .button-danger {
+    background-color: var(--button-danger-bg);
+    color: var(--color-surface);
+    border-color: var(--button-danger-bg);
+  }
+
+  .button-danger:hover:not(:disabled) {
+    background-color: var(--button-danger-bg-hover);
+    border-color: var(--button-danger-bg-hover);
+  }
+
+  .card {
+    @apply border p-4;
+    background-color: var(--color-surface);
+    border-color: var(--card-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .field {
+    @apply min-h-11 w-full rounded-md border bg-surface px-3 text-sm;
+    border-color: var(--input-border);
+  }
+
+  .field:focus-visible {
+    outline-color: var(--color-brand-700);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .field:read-only {
+    background-color: var(--color-page);
+    color: var(--color-ink-soft);
+  }
+
+  dialog::backdrop {
+    background: var(--palette-scrim);
+  }
+
+  .nav-link {
+    @apply flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors;
+    color: var(--color-ink-soft);
+  }
+
+  .nav-link[aria-current="page"] {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
