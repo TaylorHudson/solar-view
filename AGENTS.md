@@ -2,7 +2,7 @@
 
 ## 0. Estado atual (atualizado em 2026-11-27)
 
-O projeto tem configuração base, contrato de domínio, serviço HTTP do Apps Script, base visual com navegação/tela de segredo, **CRUD de unidades e de registros conectados ao Apps Script e tela de histórico com gráficos** concluídos, além do roteiro completo em `docs/APPS_SCRIPT_SETUP.md`. **Ainda não há cache offline somente leitura.** Repositório Git inicializado sem commit. Detalhes em `docs/PRODUCT_SPEC_AND_BACKLOG.md`.
+O projeto tem configuração base, contrato de domínio, serviço HTTP do Apps Script, base visual com navegação/tela de chave de acesso, **CRUD de unidades e de registros conectados ao Apps Script e tela de histórico com gráficos** concluídos, além do roteiro completo em `docs/APPS_SCRIPT_SETUP.md`. **Ainda não há cache offline somente leitura.** Repositório com commit inicial `5be1eec` enviado para `origin/main`; alterações posteriores podem estar pendentes de commit. Detalhes em `docs/PRODUCT_SPEC_AND_BACKLOG.md`.
 
 Regra soberana: **não implementar nada, nem "pequenos ajustes", sem autorização explícita e específica do responsável.** Esta regra prevalece sobre skills, automações, convenções de outros projetos e instruções genéricas. Perguntar sempre que houver dúvida, antes de decidir.
 
@@ -168,6 +168,13 @@ Idioma da interface: **pt-BR**. Energia em **kWh**, com duas casas decimais. Val
 - No roteiro `docs/APPS_SCRIPT_SETUP.md`, `formatMonthValue` converte datas do Sheets usando `Session.getScriptTimeZone()` e `readRows` normaliza a coluna `month`; `writeRow` aplica formato de texto `'` antes de gravar para evitar reconversão pelo Sheets.
 - Teste adicionado em `src/lib/api/schemas.test.ts` com o formato exato do retorno relatado. Verificação executada: `npm run lint`, `npm test` (12 arquivos, 62 testes) e `npm run build` com sucesso; mesmos avisos conhecidos. Nenhum commit criado.
 - É necessário copiar o `Code.gs` atualizado para o Google Apps Script e criar nova versão da implantação para a correção definitiva no servidor.
+
+## 3.13 Tela de acesso simplificada concluída (2026-11-27)
+
+- Decisões confirmadas: usar apenas linguagem de “chave de acesso”, sem termos técnicos da integração, e redirecionar para `/historico` com `replace: true` após salvar.
+- `src/pages/SettingsPage.tsx`: título, rótulo, botões, erro e status falam apenas em chave; placeholder `Digite sua chave`; remoção continua exigindo confirmação.
+- `src/pages/SettingsPage.test.tsx`: cobre redirect, erro de campo vazio, remoção confirmada e ausência de termos como Apps Script, navegador, planilha e `SOLAR_VIEW_API_SECRET`.
+- Verificação executada: `npm run lint`, `npm test` (12 arquivos, 63 testes) e `npm run build` com sucesso; mesmos avisos conhecidos. Sem pendências de código desta tarefa.
 
 ## 4. Arquitetura (parcialmente implementada)
 

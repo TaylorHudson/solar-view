@@ -86,7 +86,7 @@ O passo a passo completo, o código do Apps Script e a lista do que você precis
 
 ## 7. Interface e gráficos (proposta)
 
-- Rotas: `/historico` (inicial), `/unidades`, `/registros` e `/ajustes`. Unidades, Registros e Histórico implementados com cards empilhados quando aplicável; `/ajustes` configurado.
+- Rotas: `/historico` (inicial), `/unidades`, `/registros` e `/ajustes`. Unidades, Registros e Histórico implementados com cards empilhados quando aplicável; `/ajustes` mostra apenas a chave de acesso e volta ao início após salvar.
 - `/historico`: três gráficos de linha com evolução dos últimos 12 meses (consumido, injetado e saldo) para a UC selecionada e gráfico de barras comparando consumido/injetado entre UCs no mês escolhido. Filtro de UC e mês consistentes entre telas, com mês por nome + ano em `/registros` e no histórico.
 - Sem dados: mostrar estado vazio com ação para cadastrar UC/registro. Sem conexão: dados em cache com aviso de somente leitura e ações de escrita desabilitadas.
 - Formatação pt-BR, kWh com duas casas, datas por mês/ano; no formulário o valor aparece formatado enquanto o usuário digita. Em `/registros`, filtros ficam em bloco “Buscar registros” separado do formulário, e os cards empilham rótulo/valor no mobile para evitar sobreposição. Avisos de sucesso foram removidos; erros e duplicidade permanecem. Campos de texto usam placeholders curtos com exemplos.
@@ -190,6 +190,12 @@ O passo a passo completo, o código do Apps Script e a lista do que você precis
 - Decisão confirmada: corrigir front e Apps Script. `src/lib/api/schemas.ts` normaliza datas ISO/date-only antes da validação; o front passa a ler registros antigos gravados como data.
 - O roteiro ganhou `formatMonthValue` em `readRows`, usando o fuso do script, e `writeRow` força formato de texto na coluna `month` para novas gravações.
 - Verificação executada: `npm run lint`, `npm test` (12 arquivos, 62 testes) e `npm run build` com sucesso; mesmos avisos conhecidos.
+
+### Tela de acesso simplificada concluída (2026-11-27)
+
+- Decisões confirmadas: mostrar somente “chave de acesso”, sem detalhes técnicos da integração, e redirecionar para `/historico` após salvar.
+- Título, rótulo, botões, erro e status foram simplificados; o campo usa placeholder `Digite sua chave`; remoção continua com confirmação.
+- Verificação executada: `npm run lint`, `npm test` (12 arquivos, 63 testes) e `npm run build` com sucesso; mesmos avisos conhecidos.
 
 ## 9. Riscos e pendências
 
